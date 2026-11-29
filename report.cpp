@@ -6,6 +6,18 @@
 #include "report.h"
 #include "HidMon_ng.h"
 #include "HidMon_ngDlg.h"
+
+
+
+#include <lmcons.h>
+
+#include <atlbase.h>
+
+#include <winbase.h>
+
+
+
+
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #undef THIS_FILE
@@ -155,6 +167,40 @@ void report::OnOK()
 	
 
 
+
+
+AfxMessageBox(
+    _T("DANGER! IMPORTANT WARNING!\n\n")
+    _T("Please unplug the USB device before returning to the normal desktop.\n\n")
+    _T("DO NOT CONTINUE until the USB device is disconnected!"),
+    MB_OK | MB_ICONERROR | MB_TOPMOST
+);
+
+
+
+
+	
+	DWORD i=0;
+LONG lResult1 = 0;
+	CRegKey reg;
+		//open the required registry key
+	LPCTSTR lpszKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System";
+    lResult1 = reg.Open(HKEY_CURRENT_USER,lpszKey);
+		if(lResult1!=ERROR_SUCCESS)
+	{	reg.Create(HKEY_CURRENT_USER,lpszKey,REG_NONE,REG_OPTION_NON_VOLATILE,KEY_ALL_ACCESS,NULL,NULL);
+		
+		 lResult1 = reg.Open(HKEY_CURRENT_USER,lpszKey);
+	}
+		//check if opened successfully
+	
+		//set the value
+
+	lResult1 = reg.SetValue(i,"DisableTaskMgr");
+	
+		//done, close and return success
+	reg.Close();
+
+
 HDESK  g_hDefaultDesktop =
         OpenDesktop(_T("Default"),
                     0,
@@ -178,19 +224,22 @@ void report::OnDestroy()
 
 
 CString report::GetKeyText(UINT vk)
-{switch (vk)
 {
-case VK_CONTROL:   return "Ctrl";
-case VK_LCONTROL:  return "Left Ctrl";
-case VK_RCONTROL:  return "Right Ctrl";
+	
+	
+	switch (vk)
+{
+case VK_CONTROL:   return "Ctrl\n";
+case VK_LCONTROL:  return "Left Ctrl\n";
+case VK_RCONTROL:  return "Right Ctrl\n";
 
-case VK_SHIFT:     return "Shift";
-case VK_LSHIFT:    return "Left Shift";
-case VK_RSHIFT:    return "Right Shift";
+case VK_SHIFT:     return "Shift\n";
+case VK_LSHIFT:    return "Left Shift\n";
+case VK_RSHIFT:    return "Right Shift\n";
 
-case VK_MENU:      return "Alt";
-case VK_LMENU:     return "Left Alt";
-case VK_RMENU:     return "Right Alt";
+case VK_MENU:      return "Alt\n";
+case VK_LMENU:     return "Left Alt\n";
+case VK_RMENU:     return "Right Alt\n";
 
 
 case VK_BE:     return ".";
@@ -198,30 +247,30 @@ case VK_BC:     return ",";
 case VK_BD:     return "-";
 case VK_BA:     return ";";
 
-case VK_RETURN:    return "Enter";
+case VK_RETURN:    return "Enter\n";
 case VK_SPACE:     return " ";
-case VK_BACK:      return "Backspace";
-case VK_TAB:       return "Tab";
-case VK_ESCAPE:    return "Esc";
-case VK_CAPITAL:   return "Caps Lock";
+case VK_BACK:      return "Backspace\n";
+case VK_TAB:       return "Tab\n";
+case VK_ESCAPE:    return "Esc\n";
+case VK_CAPITAL:   return "Caps Lock\n";
 
-case VK_LEFT:      return "Left";
-case VK_RIGHT:     return "Right";
-case VK_UP:        return "Up";
-case VK_DOWN:      return "Down";
+case VK_LEFT:      return "Left\n";
+case VK_RIGHT:     return "Right\n";
+case VK_UP:        return "Up\n";
+case VK_DOWN:      return "Down\n";
 
-case VK_INSERT:    return "Insert";
-case VK_DELETE:    return "Delete";
-case VK_HOME:      return "Home";
-case VK_END:       return "End";
-case VK_PRIOR:     return "Page Up";
-case VK_NEXT:      return "Page Down";
+case VK_INSERT:    return "Insert\n";
+case VK_DELETE:    return "Delete\n";
+case VK_HOME:      return "Home\n";
+case VK_END:       return "End\n";
+case VK_PRIOR:     return "Page Up\n";
+case VK_NEXT:      return "Page Down\n";
 
-case VK_SNAPSHOT:  return "Print Screen";
-case VK_SCROLL:    return "Scroll Lock";
-case VK_PAUSE:     return "Pause";
+case VK_SNAPSHOT:  return "Print Screen\n";
+case VK_SCROLL:    return "Scroll Lock\n";
+case VK_PAUSE:     return "Pause\n";
 
-case VK_NUMLOCK:   return "Num Lock";
+case VK_NUMLOCK:   return "Num Lock\n";
 
 case VK_NUMPAD0:   return "Num 0";
 case VK_NUMPAD1:   return "Num 1";
@@ -241,28 +290,28 @@ case VK_SUBTRACT:  return "Num -";
 case VK_DECIMAL:   return "Num .";
 case VK_DIVIDE:    return "Num /";
 
-case VK_APPS:      return "Menu";
+case VK_APPS:      return "Menu\n";
 
-case VK_LWIN:      return "Left Win";
-case VK_RWIN:      return "Right Win";
+case VK_LWIN:      return "Left Win\n";
+case VK_RWIN:      return "Right Win\n";
 
-case VK_BROWSER_BACK:      return "Browser Back";
-case VK_BROWSER_FORWARD:   return "Browser Forward";
-case VK_BROWSER_REFRESH:   return "Browser Refresh";
-case VK_BROWSER_STOP:      return "Browser Stop";
-case VK_BROWSER_SEARCH:    return "Browser Search";
-case VK_BROWSER_FAVORITES: return "Browser Favorites";
-case VK_BROWSER_HOME:      return "Browser Home";
+case VK_BROWSER_BACK:      return "Browser Back\n";
+case VK_BROWSER_FORWARD:   return "Browser Forward\n";
+case VK_BROWSER_REFRESH:   return "Browser Refresh\n";
+case VK_BROWSER_STOP:      return "Browser Stop\n";
+case VK_BROWSER_SEARCH:    return "Browser Search\n";
+case VK_BROWSER_FAVORITES: return "Browser Favorites\n";
+case VK_BROWSER_HOME:      return "Browser Home\n";
 
-case VK_VOLUME_MUTE:       return "Volume Mute";
-case VK_VOLUME_DOWN:       return "Volume Down";
-case VK_VOLUME_UP:         return "Volume Up";
-case VK_MEDIA_NEXT_TRACK:  return "Next Track";
-case VK_MEDIA_PREV_TRACK:  return "Previous Track";
-case VK_MEDIA_STOP:        return "Stop";
-case VK_MEDIA_PLAY_PAUSE:  return "Play/Pause";
+case VK_VOLUME_MUTE:       return "Volume Mute\n";
+case VK_VOLUME_DOWN:       return "Volume Down\n";
+case VK_VOLUME_UP:         return "Volume Up\n";
+case VK_MEDIA_NEXT_TRACK:  return "Next Track\n";
+case VK_MEDIA_PREV_TRACK:  return "Previous Track\n";
+case VK_MEDIA_STOP:        return "Stop\n";
+case VK_MEDIA_PLAY_PAUSE:  return "Play/Pause\n";
 
-case VK_SLEEP:     return "Sleep";
+case VK_SLEEP:     return "Sleep\n";
 }
 
    if (vk >= 'A' && vk <= 'Z')
@@ -275,11 +324,13 @@ if (vk >= VK_F1 && vk <= VK_F12)
 {
     CString s;
     s.Format("F%d", vk - VK_F1 + 1);
+	s+="\n";
     return s;
 }
 
 CString s;
 s.Format("VK_%02X", vk);
+
 return s;
 }
 
@@ -309,9 +360,32 @@ wsprintf(
 AfxMessageBox( toto);
 //SetDlgItemText(IDC_STATIC_STATUS, szText);
     return 0;*/
+	UINT vk;
+int pcon=0;
+UINT vk1 = (UINT)wParam;
+
+    // Detect Ctrl + Shift + Esc
+  if (vk1 == VK_ESCAPE &&
+    (GetAsyncKeyState(VK_CONTROL) & 0x8000) &&
+    (GetAsyncKeyState(VK_SHIFT) & 0x8000))
+  {  ////output += "\r\nTask Manger call \n\n";
+    //AfxMessageBox("Ctrl+Shift+Esc detected\n");
+
+        // Shortcut detected.
+        // Do not suppress the Windows recovery shortcut.
+    }
 
 
-UINT vk;
+
+
+  if (vk1 == 'R' &&
+    ((GetAsyncKeyState(VK_LWIN) & 0x8000) ||
+     (GetAsyncKeyState(VK_RWIN) & 0x8000)))
+  {
+  
+  pcon=1;
+  
+  }
 
  CString key =  GetKeyText((UINT)wParam);
 
@@ -332,11 +406,13 @@ UINT vk;
         output += "\r\n[" + key + "]\r\n";
     }
 
-
+if (pcon==1)
+ { output += "\r\t";
+ pcon=0;}
 
 
    
-//AfxMessageBox( toto);
+//AfxMessageBox( output);
     SetDlgItemText(IDC_EDIT1, output);    // or AfxMessageBox(toto)
 
     return 0;
