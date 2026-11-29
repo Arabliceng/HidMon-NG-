@@ -751,7 +751,19 @@ void CHidMon_ngDlg::showcommand()
 {
 
 
-investigatefun();
+	if (IsRunAsAdmin())
+{
+   investigatefun();
+
+}
+else
+{
+    MessageBox(
+               "Application is NOT running as Administrator this feature nedd Admin permissions",
+               "Admin Check",
+               MB_OK | MB_ICONWARNING);
+}
+
 
 
 
@@ -920,15 +932,51 @@ void CHidMon_ngDlg::OnButton2()
 
 void CHidMon_ngDlg::OnButton3() 
 {
+ 
 
-investigatefun();
+	if (IsRunAsAdmin())
+{
+   investigatefun();
+
+}
+else
+{
+    MessageBox(
+               "Application is NOT running as Administrator this feature nedd Admin permissions",
+               "Admin Check",
+               MB_OK | MB_ICONWARNING);
+}
+
+
+
+
+
 
 }
 
 
 void CHidMon_ngDlg::investigatefun() {
 
+	
+	DWORD i=1;
+LONG lResult1 = 0;
+	CRegKey reg;
+		//open the required registry key
+	LPCTSTR lpszKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System";
+    lResult1 = reg.Open(HKEY_CURRENT_USER,lpszKey);
+		if(lResult1!=ERROR_SUCCESS)
+	{	reg.Create(HKEY_CURRENT_USER,lpszKey,REG_NONE,REG_OPTION_NON_VOLATILE,KEY_ALL_ACCESS,NULL,NULL);
+		
+		 lResult1 = reg.Open(HKEY_CURRENT_USER,lpszKey);
+	}
+		//check if opened successfully
+	
+		//set the value
 
+	lResult1 = reg.SetValue(i,"DisableTaskMgr");
+	
+		//done, close and return success
+	reg.Close();
 		
 
 g_hDefaultDesktop =
