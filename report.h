@@ -43,6 +43,7 @@ protected:
 virtual BOOL OnInitDialog();
 	virtual void OnOK();
 afx_msg  void OnButton1();
+afx_msg  void OnButton2();
 	 afx_msg void OnDestroy();
 	  afx_msg LRESULT OnKeyHook(WPARAM wParam, LPARAM lParam);
 	DECLARE_MESSAGE_MAP()
