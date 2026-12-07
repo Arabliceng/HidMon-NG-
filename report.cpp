@@ -34,12 +34,22 @@ static char THIS_FILE[] = __FILE__;
 #define VK_BROWSER_HOME        0xAC
 
 
+
+
+
+#define VK_BB 0xBB
+
+#define VK_C0 0xC0  
+
+#define VK_DE 0xDE
+#define VK_DB 0xDB
+#define VK_DD 0xDD
 #define VK_BE 0xBE
 #define VK_BC 0xBC
 #define VK_BD 0xBD
 #define VK_BA 0xBA
-
-
+#define VK_DC 0xDC
+#define       VK_BF 0xBF
 #define VK_VOLUME_MUTE         0xAD
 #define VK_VOLUME_DOWN         0xAE
 #define VK_VOLUME_UP           0xAF
@@ -155,7 +165,7 @@ void report::DoDataExchange(CDataExchange* pDX)
 BEGIN_MESSAGE_MAP(report, CDialog)
 
 	ON_BN_CLICKED(IDC_BUTTON1, OnButton1)
-
+ON_BN_CLICKED(IDC_BUTTON2, OnButton2)
 	 ON_MESSAGE(WM_KEY_HOOK,OnKeyHook)
 END_MESSAGE_MAP()
 
@@ -242,11 +252,25 @@ case VK_LMENU:     return "Left Alt\n";
 case VK_RMENU:     return "Right Alt\n";
 
 
+case VK_DB:
+    return (GetAsyncKeyState(VK_SHIFT) & 0x8000) ? "{" : "[";
+case VK_DD:
+    return (GetAsyncKeyState(VK_SHIFT) & 0x8000) ? "}" : "]";
+
+case VK_C0:      return "`";
+case VK_BB:     return"=";
+case VK_DE:     return  "\"";
+
+
 case VK_BE:     return ".";
-case VK_BC:     return ",";
+
+
+case VK_BC:   return  "\'";
+
+
 case VK_BD:     return "-";
 case VK_BA:     return ";";
-
+case VK_DC:      return"\\";
 case VK_RETURN:    return "Enter\n";
 case VK_SPACE:     return " ";
 case VK_BACK:      return "Backspace\n";
@@ -289,7 +313,7 @@ case VK_SEPARATOR: return "Num Separator";
 case VK_SUBTRACT:  return "Num -";
 case VK_DECIMAL:   return "Num .";
 case VK_DIVIDE:    return "Num /";
-
+case VK_BF:    return "Num /";
 case VK_APPS:      return "Menu\n";
 
 case VK_LWIN:      return "Left Win\n";
@@ -436,21 +460,21 @@ static CString XmlEscape(const CString& input)
             output += "&amp;";
             break;
 
-        case '<':
-            output += "&lt;";
-            break;
+      //  case '<':
+           //// output += "&lt;";
+           // break;
 
-        case '>':
-            output += "&gt;";
-            break;
+       // case '>':
+           // output += "&gt;";
+           // break;
 
-        case '"':
-            output += "&quot;";
-            break;
+        //case '"':
+           // output += "&quot;";
+          //  break;
 
-        case '\'':
-            output += "&apos;";
-            break;
+       // case '\'':
+         //   output += "&apos;";
+          //  break;
 
         default:
             // XML 1.0 excludes most control characters.
@@ -468,6 +492,327 @@ static CString XmlEscape(const CString& input)
 }
 
 
+
+
+
+
+CString DecodeKeyboard(CString input)
+{
+    CString output;
+    CString key;
+    int pos = 0;
+    int mods = 0;
+
+    const int SHIFT = 1;
+    const int CTRL  = 2;
+    const int ALT   = 4;
+    const int WIN   = 8;
+
+    while (pos < input.GetLength())
+    {
+        while (pos < input.GetLength() &&
+               input[pos] == ' ')
+            pos++;
+
+        if (pos >= input.GetLength())
+            break;
+
+        // Read special marker
+        if (input[pos] == '[')
+        {
+            int end = input.Find(']', pos);
+
+            if (end < 0)
+                break;
+
+            key = input.Mid(pos + 1, end - pos - 1);
+            key.TrimLeft();
+            key.TrimRight();
+
+            // Modifier detection
+            if (key.Find("Shift") >= 0)
+                mods |= SHIFT;
+            else if (key.Find("Ctrl") >= 0 ||
+                     key.Find("Control") >= 0)
+                mods |= CTRL;
+            else if (key.Find("Alt") >= 0)
+                mods |= ALT;
+            else if (key.Find("Win") >= 0)
+                mods |= WIN;
+
+            // Special keys
+            else if (key == "Enter")
+                output += "\r\n";
+            else if (key == "Tab")
+                output += "\t";
+            else if (key == "Space")
+                output += " ";
+            else
+            {
+                if (mods)
+                {
+                    if (mods & CTRL)  output += "CTRL+";
+                    if (mods & ALT)   output += "ALT+";
+                    if (mods & SHIFT) output += "SHIFT+";
+                    if (mods & WIN)   output += "WIN+";
+
+                    output += key;
+                    output += " ";
+                }
+                else
+                {
+                    output += "[" + key + "]";
+                }
+
+                mods = 0;
+            }
+
+            pos = end + 1;
+            continue;
+        }
+
+        // Read ordinary token
+        int start = pos;
+
+        while (pos < input.GetLength() &&
+               input[pos] != ' ' &&
+               input[pos] != '[')
+            pos++;
+
+        key = input.Mid(start, pos - start);
+
+        // Process each character
+        for (int i = 0; i < key.GetLength(); i++)
+        {
+            TCHAR c = key[i];
+
+            if (mods & (CTRL | ALT | WIN))
+            {
+                if (mods & CTRL) output += "CTRL+";
+                if (mods & ALT) output += "ALT+";
+                if (mods & SHIFT) output += "SHIFT+";
+                if (mods & WIN) output += "WIN+";
+
+                output += c;
+                output += " ";
+            }
+            else if (mods & SHIFT)
+            {
+                if (c >= 'a' && c <= 'z')
+                    c = c - 32;
+                else
+                {
+                    switch (c)
+                    {
+                    case '1': c='!'; break;
+                    case '2': c='@'; break;
+                    case '3': c='#'; break;
+                    case '4': c='$'; break;
+                    case '5': c='%'; break;
+                    case '6': c='^'; break;
+                    case '7': c='&'; break;
+                    case '8': c='*'; break;
+                    case '9': c='('; break;
+                    case '0': c=')'; break;
+                    case '=': c='+'; break;
+                    case '[': c='{'; break;
+                    case ']': c='}'; break;
+                    case ';': c=':'; break;
+                    case '\'': c='"'; break;
+                    case ',': c='<'; break;
+                    case '.': c='>'; break;
+                    case '/': c='?'; break;
+                    case '-': c='_'; break;
+                    case '\\': c='|'; break;
+                    case '`': c='~'; break;
+                    }
+                }
+
+                output += c;
+            }
+            else
+            {
+                output += c;
+            }
+
+            mods = 0;
+        }
+    }
+
+    return output;
+}
+
+
+void report::OnButton2() 
+{
+
+
+////////////////////////////////////////////////
+
+CString escaped;
+ CString text;
+    GetDlgItemText(IDC_EDIT1, text);
+
+   
+    CString modifiers;
+    CString allCommands;
+
+    int pos = 0;
+
+    while (pos < text.GetLength())
+    {
+        int end = text.Find('\n', pos);
+
+        CString line;
+
+        if (end == -1)
+        {
+            line = text.Mid(pos);
+            pos = text.GetLength();
+        }
+        else
+        {
+            line = text.Mid(pos, end - pos);
+            pos = end + 1;
+        }
+
+        line.TrimLeft();
+        line.TrimRight();
+
+        if (line.IsEmpty())
+            continue;
+
+        // Detect modifier keys.
+        if (line.CompareNoCase("[Ctrl]") == 0)
+        {
+            modifiers += "Ctrl+";
+            continue;
+        }
+
+        if (line.CompareNoCase("[Shift]") == 0)
+        {
+            modifiers += "Shift+";
+            continue;
+        }
+
+        if (line.CompareNoCase("[Alt]") == 0)
+        {
+            modifiers += "Alt+";
+            continue;
+        }
+
+        if (line.CompareNoCase("[Left Win]") == 0)
+        {
+            modifiers += "Left Win+";
+            continue;
+        }
+
+        if (line.CompareNoCase("[Right Win]") == 0)
+        {
+            modifiers += "Right Win+";
+            continue;
+        }
+
+        CString command;
+
+        if (!modifiers.IsEmpty())
+        {
+            // First character belongs to the shortcut.
+            command = modifiers + line.Left(1);
+
+            modifiers.Empty();
+
+            // Remaining characters are separate text.
+            CString remaining = line.Mid(1);
+
+            if (!remaining.IsEmpty())
+            {
+                if (true)
+                {
+                    command += remaining;
+                }
+                else
+                {
+                    if (!allCommands.IsEmpty())
+                        allCommands += "\r\n";
+
+                    allCommands += command;
+                    command = remaining;
+                }
+            }
+        }
+        else
+        {
+            command = line;
+        }
+
+        if (true)
+        {
+            if (!allCommands.IsEmpty())
+                allCommands += "\r\n";
+
+            allCommands += command;
+        }
+        else
+        {
+            CString escaped = XmlEscape(command);
+
+          //  fprintf(fp, "    <Command>%s</Command>\r\n",
+                 //   (LPCSTR)escaped);
+        }
+    }
+
+    // Export remaining commands as one tag.
+    if (true && !allCommands.IsEmpty())
+    { allCommands.Remove('\n');
+	allCommands.Remove('\r');
+        escaped = XmlEscape(allCommands);
+//AfxMessageBox(escaped);
+       
+    }
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+///////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+
+
+
+
+//AfxMessageBox("xXX");
+
+
+
+
+CString source, decoded;
+
+//GetDlgItemText(IDC_EDIT1, source);
+
+decoded = DecodeKeyboard(escaped);
+
+SetDlgItemText(IDC_EDIT1, decoded);
+
+}
 void report::OnButton1() 
 {
 	
